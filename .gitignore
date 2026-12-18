@@ -1,0 +1,15 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# Dependency & log (proyek ini tidak butuh build step)
+node_modules/
+npm-debug.log*
+*.log
+
+# Arsip lokal
+*.zip

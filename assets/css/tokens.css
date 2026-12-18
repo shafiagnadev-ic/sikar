@@ -1,0 +1,116 @@
+/* ============================================================
+   tokens.css — satu-satunya sumber warna, tipe, jarak, radius
+   ============================================================ */
+
+:root{
+  /* permukaan */
+  --bg:            #f3f2ee;
+  --bg-grad:       radial-gradient(1200px 600px at 85% -10%, #e9f3ee 0%, transparent 60%);
+  --panel:         #ffffff;
+  --panel-2:       #faf9f6;
+  --panel-3:       #f2f1ec;
+  --line:          #e5e2da;
+  --line-2:        #d6d2c8;
+  --line-strong:   #bdb8ab;
+
+  /* teks */
+  --ink:           #14171c;
+  --ink-2:         #4b515a;
+  --ink-3:         #7e8590;
+  --ink-inv:       #ffffff;
+
+  /* aksen */
+  --accent:        #0f7a5a;
+  --accent-hover:  #0b6249;
+  --accent-soft:   #e6f4ee;
+  --accent-line:   #b7e0ce;
+  --accent-ink:    #0a5b43;
+
+  /* status */
+  --warn:          #a86412;
+  --warn-soft:     #fdf3e2;
+  --warn-line:     #f0d7a8;
+  --danger:        #b93a2c;
+  --danger-soft:   #fdeceb;
+  --danger-line:   #f3c4be;
+  --info:          #2563c9;
+  --info-soft:     #eaf1fe;
+  --info-line:     #c3d7fb;
+
+  /* radius */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r:    13px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  /* elevasi */
+  --sh-1: 0 1px 2px rgba(20,23,28,.05), 0 1px 3px rgba(20,23,28,.04);
+  --sh-2: 0 2px 4px rgba(20,23,28,.04), 0 10px 24px -14px rgba(20,23,28,.25);
+  --sh-3: 0 24px 60px -24px rgba(20,23,28,.35), 0 2px 8px rgba(20,23,28,.06);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent);
+
+  /* tipe */
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
+  --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px;
+  --fs-15: 15px; --fs-16: 16px; --fs-18: 18px; --fs-20: 20px;
+  --fs-24: 24px; --fs-30: 30px; --fs-38: 38px;
+
+  /* jarak */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 20px; --s-6: 24px; --s-7: 32px; --s-8: 40px;
+
+  /* gerak */
+  --ease: cubic-bezier(.2,.8,.25,1);
+  --ease-reward: cubic-bezier(.34, 1.56, .64, 1);
+  --t-fast: 120ms;
+  --t: 200ms;
+  --t-slow: 320ms;
+
+  /* ukuran shell */
+  --rail-w: 214px;
+  --topbar-h: 62px;
+  --cart-w: 392px;
+
+  color-scheme: light;
+}
+
+[data-theme="gelap"]{
+  --bg:            #0d0f12;
+  --bg-grad:       radial-gradient(1100px 560px at 85% -10%, #12312a 0%, transparent 62%);
+  --panel:         #15181d;
+  --panel-2:       #1a1e24;
+  --panel-3:       #20252c;
+  --line:          #272d35;
+  --line-2:        #333b45;
+  --line-strong:   #46505c;
+
+  --ink:           #eef1f4;
+  --ink-2:         #b4bdc7;
+  --ink-3:         #818c98;
+  --ink-inv:       #0b0d10;
+
+  --accent:        #2fbf8f;
+  --accent-hover:  #43d2a1;
+  --accent-soft:   #10261f;
+  --accent-line:   #1d4437;
+  --accent-ink:    #7fe3bd;
+
+  --warn:          #e2a24b;
+  --warn-soft:     #2a2113;
+  --warn-line:     #4a3a1e;
+  --danger:        #f0736a;
+  --danger-soft:   #2b1614;
+  --danger-line:   #4d2621;
+  --info:          #74a6f7;
+  --info-soft:     #121c2e;
+  --info-line:     #23385c;
+
+  --sh-1: 0 1px 2px rgba(0,0,0,.4);
+  --sh-2: 0 2px 4px rgba(0,0,0,.3), 0 12px 28px -16px rgba(0,0,0,.8);
+  --sh-3: 0 28px 70px -26px rgba(0,0,0,.85), 0 2px 8px rgba(0,0,0,.4);
+
+  color-scheme: dark;
+}

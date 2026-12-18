@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Sikar">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#189670"/>
+      <stop offset="1" stop-color="#0b6249"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <path d="M150 330c26 24 60 36 100 36 50 0 84-22 84-56 0-31-22-47-76-56-62-11-92-34-92-77 0-45 40-73 98-73 38 0 70 11 92 30"
+        fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round"/>
+</svg>
