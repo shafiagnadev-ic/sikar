@@ -67,9 +67,38 @@
     _fsTimer = setInterval(updateTimer, 1000);
   }
 
+  let _qpRO = null;
+
+  function qpScrollEl() {
+    return R ? R.querySelector('.quickpicks-scroll') : null;
+  }
+
+  function updateQpScrollState() {
+    const wrap = R && R.querySelector('.quickpicks-wrap');
+    const sc = qpScrollEl();
+    if (!wrap || !sc) return;
+    const max = Math.max(0, sc.scrollWidth - sc.clientWidth);
+    const overflow = max > 2;
+    wrap.classList.toggle('is-overflow', overflow);
+    const left = wrap.querySelector('[data-act="qp-scroll-left"]');
+    const right = wrap.querySelector('[data-act="qp-scroll-right"]');
+    if (left) left.disabled = !overflow || sc.scrollLeft <= 2;
+    if (right) right.disabled = !overflow || sc.scrollLeft >= max - 2;
+  }
+
+  function scrollQuickPicks(dir) {
+    const sc = qpScrollEl();
+    if (!sc) return;
+    const step = Math.max(180, Math.round(sc.clientWidth * 0.7));
+    const reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (sc.scrollBy) sc.scrollBy({ left: dir * step, behavior: reduce ? 'auto' : 'smooth' });
+    else sc.scrollLeft += dir * step;
+  }
+
   function renderQuickPicks() {
     const wrap = R.querySelector('#k-quickpicks');
     if (!wrap) return;
+    if (_qpRO) { _qpRO.disconnect(); _qpRO = null; }
     const items = Store.getQuickPicks();
     if (!items.length) {
       wrap.innerHTML = '';
@@ -77,12 +106,19 @@
       return;
     }
     wrap.hidden = false;
+    const prevSc = wrap.querySelector('.quickpicks-scroll');
+    const prevLeft = prevSc ? prevSc.scrollLeft : 0;
     wrap.innerHTML =
       '<div class="quickpicks-wrap">' +
       '<div class="quickpicks-header">' +
-      '<span>' + Util.icon('star') + ' Produk Andalan (Quick-Pick)</span>' +
-      '<span class="hint">Bisa diurutkan & unpin</span></div>' +
-      '<div class="quickpicks-scroll">' +
+      '<span class="quickpicks-title">' + Util.icon('star') + ' Produk Andalan (Quick-Pick)</span>' +
+      '<div class="quickpicks-ctrl">' +
+      '<span class="hint">Bisa diurutkan &amp; unpin</span>' +
+      '<span class="qp-scroll-btns">' +
+      '<button type="button" class="qp-scroll-btn" data-act="qp-scroll-left" title="Geser daftar ke kiri" aria-label="Geser daftar ke kiri">' + Util.icon('left') + '</button>' +
+      '<button type="button" class="qp-scroll-btn" data-act="qp-scroll-right" title="Geser daftar ke kanan" aria-label="Geser daftar ke kanan">' + Util.icon('right') + '</button>' +
+      '</span></div></div>' +
+      '<div class="quickpicks-scroll" tabindex="0" aria-label="Daftar produk andalan, geser untuk melihat lainnya">' +
       items.map((p, idx) => {
         const fs = Store.getFlashSaleProduct(p.id);
         const h = fs ? fs.hargaPromo : p.harga;
@@ -90,12 +126,21 @@
           '<span data-act="add" data-pid="' + p.id + '" class="qp-chip-name" title="' + Util.esc(p.nama) + '">' + Util.esc(p.nama) + '</span>' +
           '<span data-act="add" data-pid="' + p.id + '" class="qp-chip-price">' + Util.rp(h) + '</span>' +
           '<div class="qp-chip-tools">' +
-          (idx > 0 ? '<button class="qp-chip-btn" data-act="qp-left" data-idx="' + idx + '" title="Geser ke kiri" aria-label="Geser ke kiri">' + Util.icon('left') + '</button>' : '') +
-          (idx < items.length - 1 ? '<button class="qp-chip-btn" data-act="qp-right" data-idx="' + idx + '" title="Geser ke kanan" aria-label="Geser ke kanan">' + Util.icon('right') + '</button>' : '') +
-          '<button class="qp-chip-btn qp-chip-unpin" data-act="qp-unpin" data-pid="' + p.id + '" title="Lepas pin" aria-label="Lepas pin">' + Util.icon('x') + '</button>' +
+          (idx > 0 ? '<button type="button" class="qp-chip-btn" data-act="qp-left" data-idx="' + idx + '" title="Geser ke kiri" aria-label="Geser ke kiri">' + Util.icon('left') + '</button>' : '') +
+          (idx < items.length - 1 ? '<button type="button" class="qp-chip-btn" data-act="qp-right" data-idx="' + idx + '" title="Geser ke kanan" aria-label="Geser ke kanan">' + Util.icon('right') + '</button>' : '') +
+          '<button type="button" class="qp-chip-btn qp-chip-unpin" data-act="qp-unpin" data-pid="' + p.id + '" title="Lepas pin" aria-label="Lepas pin">' + Util.icon('x') + '</button>' +
           '</div></div>';
       }).join('') +
       '</div></div>';
+    const sc = qpScrollEl();
+    if (sc) {
+      sc.scrollLeft = prevLeft;
+      if (typeof ResizeObserver !== 'undefined') {
+        _qpRO = new ResizeObserver(updateQpScrollState);
+        _qpRO.observe(sc);
+      }
+    }
+    updateQpScrollState();
   }
 
   function produkList() {
@@ -724,12 +769,68 @@
     R.querySelector('#k-pelanggan').addEventListener('change', e => { K.pelangganId = e.target.value || null; });
     R.querySelector('#k-catatan').addEventListener('input', e => { K.catatan = e.target.value; simpan(); });
 
+    /* --- Quick-Pick: geser baris dengan scroll, wheel, atau seret mouse --- */
+    let qpDrag = null;
+    let qpSuppressClick = false;
+
+    R.addEventListener('scroll', e => {
+      const sc = e.target && e.target.closest ? e.target.closest('.quickpicks-scroll') : null;
+      if (sc) updateQpScrollState();
+    }, true);
+
+    R.addEventListener('wheel', e => {
+      const sc = e.target && e.target.closest ? e.target.closest('.quickpicks-scroll') : null;
+      if (!sc || sc.scrollWidth <= sc.clientWidth + 2) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        sc.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+
+    R.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      const sc = e.target.closest ? e.target.closest('.quickpicks-scroll') : null;
+      if (!sc || sc.scrollWidth <= sc.clientWidth + 2) return;
+      qpDrag = { sc, startX: e.clientX, startLeft: sc.scrollLeft, moved: false, id: e.pointerId };
+    });
+
+    R.addEventListener('pointermove', e => {
+      if (!qpDrag || e.pointerId !== qpDrag.id) return;
+      const dx = e.clientX - qpDrag.startX;
+      if (!qpDrag.moved) {
+        if (Math.abs(dx) < 6) return;
+        qpDrag.moved = true;
+        qpDrag.sc.classList.add('is-dragging');
+        try { qpDrag.sc.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      qpDrag.sc.scrollLeft = qpDrag.startLeft - dx;
+      e.preventDefault();
+    });
+
+    function endQpDrag(e) {
+      if (!qpDrag || (e && e.pointerId !== undefined && e.pointerId !== qpDrag.id)) return;
+      const moved = qpDrag.moved;
+      try { qpDrag.sc.releasePointerCapture(qpDrag.id); } catch (err) {}
+      qpDrag.sc.classList.remove('is-dragging');
+      qpDrag = null;
+      if (moved) {
+        qpSuppressClick = true;
+        setTimeout(() => { qpSuppressClick = false; }, 0);
+        updateQpScrollState();
+      }
+    }
+    R.addEventListener('pointerup', endQpDrag);
+    R.addEventListener('pointercancel', endQpDrag);
+
     R.addEventListener('click', e => {
+      if (qpSuppressClick) { e.preventDefault(); e.stopPropagation(); return; }
       const t = e.target.closest('[data-act]');
       if (!t || !root.contains(t)) return;
       const act = t.dataset.act;
       const idx = t.dataset.idx != null ? Number(t.dataset.idx) : -1;
       if (act === 'add') add(t.dataset.pid, 1);
+      else if (act === 'qp-scroll-left') { e.stopPropagation(); scrollQuickPicks(-1); }
+      else if (act === 'qp-scroll-right') scrollQuickPicks(1);
       else if (act === 'pin-toggle') {
         e.stopPropagation();
         Store.togglePinQuickPick(t.dataset.pid);

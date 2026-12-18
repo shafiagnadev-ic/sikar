@@ -47,7 +47,7 @@ Semua berjalan di browser, termasuk ekspor Excel asli (`.xlsx`) dan cetak struk 
 ### Kasir dan Transaksi
 
 - Grid produk, pencarian instan, filter kategori, dan dukungan **scanner barcode USB** maupun kamera (`BarcodeDetector`).
-- **Produk Andalan (Quick-Pick)** — sematkan produk favorit di baris atas kasir, lengkap dengan pengurutan dan lepas pin.
+- **Produk Andalan (Quick-Pick)** — sematkan produk favorit di baris atas kasir, lengkap dengan pengurutan dan lepas pin. Barisnya bisa digeser lewat tombol panah di header, scroll mouse, seret dengan mouse, atau swipe di layar sentuh.
 - **Flash Sale berjangka waktu** dengan hitung mundur langsung dan harga promo otomatis.
 - **Promo bertingkat otomatis** saat belanja mencapai batas minimal.
 - **Smart Undo Toast** — transaksi 30 detik terakhir bisa dibatalkan dan stok dikembalikan.
@@ -223,6 +223,7 @@ Diuji langsung di Chromium headless (Playwright):
 
 - Semua 12 layar (`dashboard`, `kasir`, `transaksi`, `produk`, `stok`, `laporan`, `shift`, `resto`, `pelanggan`, `pengaturan`, `cfd`, `roadmap`) render tanpa error konsol dan tanpa overflow horizontal.
 - Baris kategori kasir tetap utuh (tinggi 34 px) pada viewport 1440×900, 1366×768, 1280×720, 1024×768, dan 390×844 — tidak lagi terpotong saat quick-pick aktif.
+- Baris quick-pick bisa digeser lewat tombol panah, wheel mouse, seret mouse, maupun swipe; klik chip tanpa seret tetap menambah produk ke keranjang.
 - Transaksi uji: keranjang Rp 6.000 → bayar uang pas → tersimpan, stok 140 → 139.
 - Split payment: tunai 5.000 + QRIS 1.000 untuk total 6.000, kembalian 0.
 - Diskon 10% pada Rp 5.000 → total Rp 4.500.

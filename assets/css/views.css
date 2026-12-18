@@ -328,19 +328,48 @@
   background:var(--panel-2); border:1px solid var(--line);
 }
 .quickpicks-header{
-  display:flex; align-items:center; justify-content:space-between;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
   font-size:var(--fs-11); font-weight:700; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em;
 }
-.quickpicks-scroll{
-  display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none;
+.quickpicks-title{
+  display:inline-flex; align-items:center; gap:6px; min-width:0;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
-.quickpicks-scroll::-webkit-scrollbar{ display:none; }
+.quickpicks-title .ic{ width:14px; height:14px; flex:0 0 auto; }
+.quickpicks-ctrl{ display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+.quickpicks-ctrl .hint{ white-space:nowrap; }
+.qp-scroll-btns{ display:none; align-items:center; gap:4px; }
+.quickpicks-wrap.is-overflow .qp-scroll-btns{ display:inline-flex; }
+.qp-scroll-btn{
+  width:24px; height:24px; border-radius:6px; border:1px solid var(--line); background:var(--panel);
+  color:var(--ink-2); display:grid; place-items:center; cursor:pointer;
+  transition:color var(--t-fast), background var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
+}
+.qp-scroll-btn .ic{ width:13px; height:13px; stroke-width:2.1; }
+.qp-scroll-btn:hover:not(:disabled){ color:var(--accent); background:var(--accent-soft); border-color:var(--accent-line); }
+.qp-scroll-btn:disabled{ opacity:.35; cursor:default; }
+.quickpicks-scroll{
+  display:flex; gap:8px; overflow-x:auto; overflow-y:hidden;
+  padding:2px 2px 8px; margin:-2px -2px 0;
+  scrollbar-width:thin; scrollbar-color:var(--line-2) transparent;
+  scroll-snap-type:x proximity; scroll-padding-left:2px;
+  cursor:grab; user-select:none; overscroll-behavior-x:contain;
+}
+.quickpicks-scroll.is-dragging{ cursor:grabbing; scroll-snap-type:none; scroll-behavior:auto; }
+.quickpicks-scroll::-webkit-scrollbar{ height:6px; }
+.quickpicks-scroll::-webkit-scrollbar-track{ background:transparent; }
+.quickpicks-scroll::-webkit-scrollbar-thumb{
+  background:var(--line-2); border:0; border-radius:99px; background-clip:border-box;
+}
+.quickpicks-scroll::-webkit-scrollbar-thumb:hover{ background:var(--line-strong); background-clip:border-box; }
 .qp-chip{
+  flex:0 0 auto; scroll-snap-align:start;
   display:flex; align-items:center; gap:8px; padding:6px 10px;
   border-radius:10px; border:1px solid var(--line); background:var(--panel);
   font-size:var(--fs-12); font-weight:600; white-space:nowrap; cursor:pointer;
   box-shadow:var(--sh-1); transition:border-color var(--t-fast), transform var(--t-fast);
 }
+.quickpicks-scroll.is-dragging .qp-chip{ cursor:grabbing; }
 .qp-chip:hover{ border-color:var(--accent); transform:translateY(-1px); }
 .qp-chip-name{ max-width:130px; overflow:hidden; text-overflow:ellipsis; }
 .qp-chip-price{ color:var(--accent); font-weight:700; }
@@ -353,6 +382,9 @@
 .qp-chip-btn .ic{ width:12px; height:12px; stroke-width:2.1; }
 .qp-chip-btn:hover{ color:var(--ink); background:var(--panel-3); }
 .qp-chip-btn.qp-chip-unpin:hover{ color:var(--danger); background:var(--danger-soft); }
+@media (max-width:620px){
+  .quickpicks-ctrl .hint{ display:none; }
+}
 
 /* Tombol Pin pada Kartu Produk */
 .pcard-pin{

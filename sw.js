@@ -1,5 +1,5 @@
 /* Service worker Sikar — offline penuh setelah kunjungan pertama */
-const CACHE = 'sikar-v3';
+const CACHE = 'sikar-v4';
 const ASSETS = [
   './',
   './index.html',
